@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 0; font-family: "Georgia", "Times New Roman", serif; background: #fff; color: #1e293b; }
+  .legend {
+    font-family: -apple-system, "Microsoft YaHei", sans-serif;
+    font-size: 12px; color: #475569; background: #f8fafc;
+    border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 12px; margin-bottom: 14px;
+  }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .dot.over { background: #ffe8a3; border-bottom: 2px solid #d97706; }
+  .dot.unknown { background: #e2e8f0; border-bottom: 2px dotted #64748b; }
+  #passage { font-size: 16px; line-height: 2.05; letter-spacing: .1px; word-break: break-word; }
+  .er-word {
+    background: #fff3cd; border-bottom: 2px solid #e0a800;
+    border-radius: 3px; padding: 1px 3px; cursor: pointer; color: #7c4a03;
+    transition: background .15s ease;
+  }
+  .er-word:hover { background: #ffe08a; }
+  .er-word.er-selected { background: #ffd166; outline: 2px solid #d97706; }
+  .er-word sup { font-size: 9px; color: #b45309; font-weight: 700; margin-left: 1px; }
+  .er-unknown {
+    background: #f1f5f9; border-bottom: 2px dotted #94a3b8;
+    border-radius: 3px; padding: 1px 2px; cursor: help; color: #475569;
+  }
+</style>
+</head>
+<body>
+<div class="legend">
+  <span class="dot over"></span>橙色高亮＝超出目标水平词汇（点击任意高亮词查看释义）
+  &nbsp;&nbsp; <span class="dot unknown"></span>灰色虚线＝词库未收录 / 待确认（不判定为高等级词）
+</div>
+<div id="passage"></div>
+<script>
+  function post(type, payload) {
+    window.parent.postMessage(Object.assign({ isStreamlitMessage: true, type: type }, payload || {}), "*");
+  }
+  function render(args) {
+    var passage = document.getElementById("passage");
+    passage.innerHTML = args.passage_html || "";
+    passage.querySelectorAll(".er-word").forEach(function (el) {
+      el.addEventListener("click", function () {
+        post("streamlit:setComponentValue", { value: el.getAttribute("data-lemma"), dataType: "json" });
+      });
+    });
+    setTimeout(function () {
+      post("streamlit:setFrameHeight", { height: document.body.scrollHeight + 16 });
+    }, 60);
+  }
+  var rendered = false;
+  var readyTimer = null;
+  function announceReady() {
+    if (rendered) { clearInterval(readyTimer); return; }
+    post("streamlit:componentReady", { apiVersion: 1 });
+  }
+  window.addEventListener("message", function (event) {
+    if (event.data && event.data.type === "streamlit:render") {
+      rendered = true;
+      clearInterval(readyTimer);
+      render(event.data.args || {});
+    }
+  });
+  window.addEventListener("load", function () {
+    announceReady();
+    readyTimer = setInterval(announceReady, 200);
+  });
+  announceReady();
+</script>
+</body>
+</html>
