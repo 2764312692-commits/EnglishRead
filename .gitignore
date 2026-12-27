@@ -1,0 +1,18 @@
+Enter file contents here# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# 原始数据与构建中间物（体积较大，可运行 scripts/build_data.py 重新生成）
+data/raw/
+data/wordnet.zip
+
+# Streamlit
+.streamlit/secrets.toml
+
+# 本地输出与截图缓存
+output/*.docx
+.DS_Store
